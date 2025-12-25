@@ -19,10 +19,10 @@
                 {% csrf_token %}
 
                 <div class="form-group">
-                    {{ form.name.label_tag }}
-                    {{ form.name }}
-                    {% if form.name.errors %}
-                        <div class="error-msg">{{ form.name.errors }}</div>
+                    {{ form.numEmails.label_tag }}
+                    {{ form.numEmails }}
+                    {% if form.numEmails.errors %}
+                        <div class="error-msg">{{ form.numEmails.errors|striptags }}</div>
                     {% endif %}
                 </div>
 
