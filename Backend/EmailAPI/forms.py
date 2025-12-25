@@ -66,5 +66,19 @@ class AvailabilityForm(forms.Form):
         ),
         label="Select an end date",
     )
+    # time = forms.TimeField(
+    #     required=True,
+    #     label="How long will meeting last? Enter HH:MM",
+    #     widget=forms.TimeInput(
+    #         attrs={"type": "time"}
+    #     )
+    # )
+    minutes = forms.IntegerField(
+        required=True,
+        label = "Enter number of minutes meeting will last:",
+        widget=forms.NumberInput(attrs={"placeholder": "Number of minutes"})
+    )
+
+
 
 

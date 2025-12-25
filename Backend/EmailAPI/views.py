@@ -60,14 +60,15 @@ def availability(request):
         form = AvailabilityForm(request.POST)
         if form.is_valid():
             cd = form.cleaned_data
+            minutes = cd['minutes']
             start = cd['startDate'].isoformat()
             end = cd['endDate'] + timedelta(days=1)
             end = end.isoformat()
             start += 'T00:00:00-05:00'
             end += 'T00:00:00-05:00'
-            print(start)
-            print(end)
-            times = check_availability(start, end, 30)
+            # print(start)
+            # print(end)
+            times = check_availability(start, end, minutes)
             return render(request, 'availability.html', {
                 "form": AvailabilityForm(),
                 "times": times
