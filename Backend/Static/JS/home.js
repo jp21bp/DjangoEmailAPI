@@ -14,5 +14,32 @@ document.getElementById("login-btn").addEventListener("click", () => {
 });
 
 document.getElementById("cta-btn").addEventListener("click", () => {
-    window.scrollTo({ top: 600, behavior: "smooth" });
+    // window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo(250, 110);
+    console.log('CLICKED');
 });
+
+
+function changeContent(page){
+    let main_page = document.getElementById('main-page');
+    switch(page){
+        case 'features':
+            main_page.innerHTML = `
+                <h1> FEATURES PAGE <h1>
+            `; break;
+        case 'pricing':
+            main_page.innerHTML = `
+                <h1> PRICING PAGE <h1>
+            `; break;
+        case 'support':
+            main_page.innerHTML = `
+                <h1> SUPPORT PAGE <h1>
+            `; break;
+        default:
+            main_page.innerHTML = `
+                <h1> PAGE NOT FOUND <h1>
+            `; break;
+    }
+}
+
+
