@@ -12,12 +12,26 @@
 
         <form method="POST" id="availability-form">
             {% csrf_token %}
+
             {{form.startDate.label_tag}}
             {{form.startDate}}
+            {% if form.startDate.errors %}
+                <div class="error-msg">{{ form.startDate.errors|striptags }}</div>
+            {% endif %}
+
+
             {{form.endDate.label_tag}}
             {{form.endDate}}
+            {% if form.endDate.errors %}
+                <div class="error-msg">{{ form.endDate.errors|striptags }}</div>
+            {% endif %}
+
+
             {{form.minutes.label_tag}}
             {{form.minutes}}
+            {% if form.minutes.errors %}
+                <div class="error-msg">{{ form.minutes.errors|striptags }}</div>
+            {% endif %}
             <button type="submit" class="btn-primary">
                 Check availability
             </button>

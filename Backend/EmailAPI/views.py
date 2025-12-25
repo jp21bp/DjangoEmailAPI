@@ -76,3 +76,27 @@ def availability(request):
     else:
         form = AvailabilityForm()
     return render(request, 'availability.html', {'form': form})
+
+
+def schedule(request):
+    if request.method == "POST":
+        form = ScheduleForm()
+        if form.is_valid():
+            cd = form.cleaned_data
+            date = cd['date']
+            time = cd['time']
+        return render(request, 'schedule.html',{
+            "form": ScheduleForm(),
+            "confirmation": "Your meeting is scheduled",
+        })
+    else:
+        form = ScheduleForm()
+    return render(request, "schedule.html", {"form": form})
+
+
+
+
+
+
+
+

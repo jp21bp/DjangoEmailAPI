@@ -1,0 +1,47 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schedule Meeting</title>
+    <link rel="stylesheet" href="{% static 'CSS/schedule.css' %}">
+</head>
+<body>
+    <div class="page-wrapper">
+        <div class="form-container">
+            <h1>Schedule Meeting</h1>
+
+            <form method="POST" id="form">
+                {% csrf_token %}
+                <div class="date form-group">
+                    {{form.date.label_tag}}
+                    {{form.date}}
+                    {% if form.date.errors %}
+                        <div class="error-msg">{{form.date.errors | striptags}}</div>
+                    {% endif %}
+                </div>
+
+                <div class="time form-group">
+                    {{form.time.label_tag}}
+                    {{form.time}}
+                    {% if form.time.errors %}
+                        <div class="error-msg">{{form.time.errors | striptags}}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="btn-submit">Schedule</button>
+            </form>
+        </div>
+
+        <div class="success">
+        {% if confirmation %}
+            <p class="success-msg">Thank you! Your message has been sent.</p>
+            <p>{{ confirmation }}</p>    
+        {% endif %}
+        </div>
+
+    </div>
+    
+</body>
+</html>
