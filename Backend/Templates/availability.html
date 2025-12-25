@@ -10,14 +10,20 @@
     <div class="container">
         <h1>Check Date Availability</h1>
 
-        <form id="availability-form">
+        <form method="POST" id="availability-form">
             {% csrf_token %}
-            {{form.date.label_tag}}
-            {{form.date}}
+            {{form.startDate.label_tag}}
+            {{form.startDate}}
+            {{form.endDate.label_tag}}
+            {{form.endDate}}
             <button type="submit" class="btn-primary">
                 Check availability
             </button>
         </form>
+
+        {% if times %}
+            <textarea rows="7" cols="50">{{times}}</textarea>
+        {% endif %}
 
         <div id="loading" class="loading hidden">
             Checking availability...
@@ -36,6 +42,6 @@
         <div id="error" class="error hidden"></div>
     </div>
 
-    <script src="{% static 'JS/availability.js' %}"></script>
+    <!-- <script src="{% static 'JS/availability.js' %}"></script> -->
 </body>
 </html>

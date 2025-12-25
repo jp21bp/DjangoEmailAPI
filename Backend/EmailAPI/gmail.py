@@ -13,6 +13,7 @@ from googleapiclient.errors import HttpError
 from email.message import EmailMessage
 import base64
 from typing import Literal
+from datetime import datetime, timedelta
 
 #### GMail API setup
 ### Scope of gmail api
@@ -112,7 +113,7 @@ def getEmails(numEmails: int = 10) -> dict:
 
 
 
-
+##### Sending emails
 def write_email(
     to: Literal['jparra2357@gmail.com', 'peujah65@gmail.com'],
     subject: str,
@@ -147,10 +148,155 @@ def write_email(
 
 
 
+#### Checking day's avaialbility
+def check_day_availability(
+    start: datetime, 
+    end: datetime,  
+    event_duration: int = 30,
+) -> str:
+    creds = gather_credentials()
+    day = start.strftime("%b %d")
+    try:
+        service = build("calendar", "v3", credentials=creds)
+        events_result = (
+            service.events()
+            .list(
+                calendarId="primary",
+                timeMin=start.isoformat(),
+                timeMax=end.isoformat(),
+                # maxResults=10,
+                singleEvents=True,
+                orderBy="startTime",
+            )
+            .execute()
+        )
+        events = events_result.get("items", [])
+    
+    except HttpError as error:
+        print(f"Error occured: {error}")
+
+    if not events:
+        print(f"Available on {day} from 700 to 1700\n")
+        return f"Available on {day} from 700 to 1700\n"
+    
+    duration_delta = timedelta(minutes  = event_duration)
+    entry_time = 700
+    exit_time = 1700
+    add_entry, add_exit = True, True 
+    available_times = {
+        "start":[],
+        "end": [],
+    }
+
+    for i, event in enumerate(events):
+        ### Getting the start and end times of the planned event
+        planned_event_start = event["start"].get("dateTime", event["start"].get("date"))
+        planned_event_end = event["end"].get("dateTime", event["end"].get("date"))
+        
+        
+        ### Transforming times into datetime iso format
+        start_datetime = datetime.fromisoformat(planned_event_start)
+        end_datetime = datetime.fromisoformat(planned_event_end)
+
+        ### Adding the event duration to the already planned events
+            # This yields the latest available to start the new event
+            # Note: latest avaialbility for new event 
+                    # = start time of planned event - new event's duration
+        latest_availability = start_datetime - duration_delta
+        latest_availability = int(
+            f"{latest_availability.hour}{latest_availability.minute:0>2d}"
+        )
+        
+        ### Calculating the earliest availability to start new event
+            # NOte: earliest availability = end of the planned event
+        earliest_avaialability = int(
+            f"{end_datetime.hour}{end_datetime.minute:0>2d}"
+        )
+        
+        ### Edge cases
+        if latest_availability < entry_time and earliest_avaialability > exit_time:
+            # This would be an event that takes up the whole day
+            # Ex: 600 - 1800
+            break
+        elif latest_availability > exit_time or earliest_avaialability < entry_time:
+            # IF the end of a meeting happens BEFORE 7AM, then 
+                    # it wouldn't matter registering the start of 
+                    # that meeting, since it would ALSO be before
+                    # 7 AM
+                # The same can be said if beginning of event is 
+                        # AFTER 1700, end of day
+            # Ex: meeting 5am - 630am
+                # End @ 630 am => continue to next event
+            # Ex: 1800 - 1900
+                # Start @ 1800 > 1700 = > continue to next eventx
+            continue
+        elif latest_availability < entry_time and earliest_avaialability > entry_time:
+            # This is the case for when the event starts before entry time
+                    # but it ends after the entry time
+            # EX: 600 - 800
+            # In this case, we won't add 700 to available start times
+                # Since the earliest start time starts at 800
+            add_entry = False
+            available_times["start"].append(earliest_avaialability)
+        elif latest_availability < exit_time and earliest_avaialability > exit_time:
+            # This is when an event starts before exit time but ends afterwards
+            # EX: 1600 - 1800
+            # In this case we won't add 1700 to available end times
+                # Since the latest time for availbility if 1600 - meeting_duration
+            add_exit = False
+            available_times["end"].append(latest_availability)
+        else:
+            available_times["start"].append(earliest_avaialability)
+            available_times["end"].append(latest_availability)
+
+    
+    ### Adding the beggining of the day and end of the day
+    if add_entry: available_times['start'].insert(0, entry_time)
+    if add_exit: available_times['end'].append(exit_time)
+        
+    ### Base check
+    # for i, event in enumerate(events):
+    #     start = event["start"].get("dateTime", event["start"].get("date"))
+    #     end = event["end"].get("dateTime", event["end"].get("date"))
+    #     print(f"Event {i} start: {start}")
+    #     print(f"Event {i} end: {end}")
 
 
 
+    result = f"Available times on {day} are:\n"
+    event_duration_percentage = (event_duration / 60) * 100
+    for start, end in zip(available_times['start'], available_times['end']):
+        if start + event_duration_percentage > exit_time : break
+        if start >= end: continue
+        result += f"{start} to {end}\n"
 
+    print(f"Iterated: {result}")
+    return result
+
+
+
+#### Checking general availability across many days
+def check_availability(
+    start: str, # Will be in iso format
+    end: str,   # Will be in iso format
+    event_duration: int = None,
+) -> str:
+    """Check avaialable timings by referencing a Google calendar"""
+    start = datetime.fromisoformat(start)
+    end = datetime.fromisoformat(end)
+    day_diff = end - start
+    day_diff = day_diff.days
+    day_delta = timedelta(days = 1)
+    tmp_start = start
+    tmp_end = start + day_delta
+    result = ""
+    for i in range(day_diff):
+        result += check_day_availability(tmp_start, tmp_end, event_duration)
+        result += '\n'
+        tmp_start = tmp_end
+        tmp_end = tmp_end + day_delta
+    print(f"FINAL: {result}")
+    return result
 
 
 

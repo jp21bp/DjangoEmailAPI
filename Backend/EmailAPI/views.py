@@ -3,8 +3,9 @@ from django.http import HttpResponse, JsonResponse
 from django.template import loader
 
 import json
+from datetime import timedelta
 from .forms import *
-from .gmail import getEmails, write_email
+from .gmail import getEmails, write_email, check_availability
 
 ### Views
 def home(request):
@@ -35,7 +36,6 @@ def read(request):
     return render(request, "read.html", {"form": form})
 
 
-
 def send(request):
     if request.method == 'POST':
         form = SendForm(request.POST)
@@ -56,5 +56,22 @@ def send(request):
 
 
 def availability(request):
-    form = AvailabilityForm()
+    if request.method == 'POST':
+        form = AvailabilityForm(request.POST)
+        if form.is_valid():
+            cd = form.cleaned_data
+            start = cd['startDate'].isoformat()
+            end = cd['endDate'] + timedelta(days=1)
+            end = end.isoformat()
+            start += 'T00:00:00-05:00'
+            end += 'T00:00:00-05:00'
+            print(start)
+            print(end)
+            times = check_availability(start, end, 30)
+            return render(request, 'availability.html', {
+                "form": AvailabilityForm(),
+                "times": times
+            })
+    else:
+        form = AvailabilityForm()
     return render(request, 'availability.html', {'form': form})
