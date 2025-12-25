@@ -75,6 +75,11 @@ class AvailabilityForm(forms.Form):
 
 
 class ScheduleForm(forms.Form):
+    subject = forms.CharField(
+        required=True,
+        label = "Meeting subject",
+        widget=forms.TextInput(attrs={"placeholder": "Enter the meeting subject"}),
+    )
     date = forms.DateField(
         required=True,
         widget=forms.DateInput(
@@ -92,6 +97,11 @@ class ScheduleForm(forms.Form):
         widget=forms.TimeInput(
             attrs={"type": "time"}
         )
+    )
+    duration = forms.IntegerField(
+        required=True,
+        label = "Meet duration:",
+        widget=forms.NumberInput(attrs={"placeholder": "Number of minutes"})
     )
 
 

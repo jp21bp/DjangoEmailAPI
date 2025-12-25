@@ -5,7 +5,8 @@ from django.template import loader
 import json
 from datetime import timedelta
 from .forms import *
-from .gmail import getEmails, write_email, check_availability
+from .gmail import getEmails, write_email,\
+    check_availability, schedule_event
 
 ### Views
 def home(request):
@@ -80,15 +81,25 @@ def availability(request):
 
 def schedule(request):
     if request.method == "POST":
-        form = ScheduleForm()
+        form = ScheduleForm(request.POST)
         if form.is_valid():
+            print('inside')
             cd = form.cleaned_data
-            date = cd['date']
-            time = cd['time']
-        return render(request, 'schedule.html',{
-            "form": ScheduleForm(),
-            "confirmation": "Your meeting is scheduled",
-        })
+            subject = cd['subject']
+            date = cd['date'].isoformat()
+            time_start = cd['time'].isoformat()
+            duration = cd['duration']
+            print(date, time_start, duration)
+            confirmation = schedule_event(
+                subject,
+                date,
+                time_start,
+                duration
+            )
+            return render(request, 'schedule.html',{
+                "form": ScheduleForm(),
+                "confirmation": confirmation,
+            })
     else:
         form = ScheduleForm()
     return render(request, "schedule.html", {"form": form})

@@ -14,6 +14,15 @@
 
             <form method="POST" id="form">
                 {% csrf_token %}
+
+                <div class="subject form-group">
+                    {{ form.subject.label_tag }}
+                    {{ form.subject }}
+                    {% if form.subject.errors %}
+                        <div class="error-msg">{{ form.subject.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+                
                 <div class="date form-group">
                     {{form.date.label_tag}}
                     {{form.date}}
@@ -30,17 +39,22 @@
                     {% endif %}
                 </div>
 
+                <div class="duration form-group">
+                    {{form.duration.label_tag}}
+                    {{form.duration}}
+                    {% if form.duration.errors %}
+                        <div class="error-msg">{{ form.duration.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
                 <button type="submit" class="btn-submit">Schedule</button>
             </form>
-        </div>
 
-        <div class="success">
-        {% if confirmation %}
+            {% if confirmation %}
             <p class="success-msg">Thank you! Your message has been sent.</p>
             <p>{{ confirmation }}</p>    
-        {% endif %}
+            {% endif %}
         </div>
-
     </div>
     
 </body>

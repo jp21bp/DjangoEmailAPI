@@ -59,6 +59,20 @@ def gather_credentials():
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #### Getting emails
 def getEmails(numEmails: int = 10) -> dict:
     creds = gather_credentials()
@@ -113,6 +127,20 @@ def getEmails(numEmails: int = 10) -> dict:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ##### Sending emails
 def write_email(
     to: Literal['jparra2357@gmail.com', 'peujah65@gmail.com'],
@@ -145,6 +173,24 @@ def write_email(
     except HttpError as error:
         print(f"An error occurred: {error}")
     return f"Email sent to {to} with subject '{subject}'"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -275,6 +321,24 @@ def check_day_availability(
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #### Checking general availability across many days
 def check_availability(
     start: str, # Will be in iso format
@@ -300,6 +364,66 @@ def check_availability(
 
 
 
+
+
+
+
+
+
+
+
+
+
+def schedule_event(
+    # attendees: dict[str, str], 
+    subject: str, 
+    preferred_day: str,
+    time_start: str,
+    duration: str
+) -> str:
+    """Schdule a meeting on google calendar"""
+    creds = gather_credentials()
+    try: 
+        service = build("calendar", "v3", credentials=creds)
+
+        ### Preprocessing
+        start = preferred_day + "T" + time_start + "-05:00"
+        start_dt = datetime.fromisoformat(start)
+        end_dt = start_dt + timedelta(minutes=duration)
+        end = end_dt.isoformat()
+
+
+        ### Create the events
+        event = {
+            'summary': subject,
+            # 'location': '800 Howard St., San Francisco, CA 94103',
+            # 'description': 'A chance to hear more about Google\'s developer products.',
+            'start': {
+                'dateTime': start,
+                'timeZone': 'America/New_York',
+            },
+            'end': {
+                'dateTime': end,
+                'timeZone': 'America/New_York',
+            },
+            # 'recurrence': [
+            #     'RRULE:FREQ=DAILY;COUNT=2'
+            # ],
+            'attendees': [{'email': 'jparra2357@gmail.com'},],
+            # 'reminders': {
+            #     'useDefault': False,
+            #     'overrides': [
+            #         {'method': 'email', 'minutes': 24 * 60},
+            #         {'method': 'popup', 'minutes': 10},
+            #     ],
+            # },
+        }
+
+        event = service.events().insert(calendarId='primary', body=event).execute()
+        print(f"Event created: {event.get('htmlLink')}")
+    except HttpError as error:
+        print(f"An error occured: {error}")
+    return f"Meeting '{subject}' scheduled for {preferred_day}"
 
 
 
