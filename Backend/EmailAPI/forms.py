@@ -2,8 +2,8 @@ from django import forms
 
 class ReadForm(forms.Form):
     numEmails = forms.IntegerField(
-        required=True,
         label="Number of emails",
+        required=True,
         widget=forms.NumberInput(attrs={"placeholder": "Enter number of emails to pull"})
     )
     email = forms.EmailField(
@@ -16,3 +16,33 @@ class ReadForm(forms.Form):
         required=False,
         widget=forms.Textarea(attrs={"placeholder": "Write your message...", "rows": 4})
     )
+
+
+class SendForm(forms.Form):
+    to = forms.ChoiceField(
+        required=True,
+        choices=(
+            ('None', 'None'),
+            ('jparra2357@gmail.com', 'jparra2357@gmail.com'),
+            ('peujah65@gmail.com', 'peujah65@gmail.com'),
+        ),
+        label='Available Emails',
+        # widget=forms.RadioSelect(attrs={"placeholder": "Choose an email"})
+        # widget=forms.CheckboxInput(attrs={"placeholder":"Choose an email"})
+    )
+    subject = forms.CharField(
+        required=True,
+        label = "Email subject",
+        widget=forms.TextInput(attrs={"placeholder": "Enter the email subject"}),
+    )
+    content = forms.CharField(
+        label="Message",
+        required=True,
+        widget=forms.Textarea(attrs={"placeholder": "Write your message...", "rows": 4})
+    )
+
+
+
+
+
+

@@ -3,8 +3,8 @@ from django.http import HttpResponse, JsonResponse
 from django.template import loader
 
 import json
-from .forms import ReadForm
-from .gmail import getEmails
+from .forms import *
+from .gmail import getEmails, write_email
 
 ### Views
 def home(request):
@@ -37,4 +37,19 @@ def read(request):
 
 
 def send(request):
-    return
+    if request.method == 'POST':
+        form = SendForm(request.POST)
+        if form.is_valid():
+            cd = form.cleaned_data
+            to = cd['to']
+            subject = cd['subject']
+            content = cd['content']
+            response = write_email(to, subject, content)
+            return render(request, "send.html", {
+                "form": SendForm(),
+                "success": True,
+                "msg": response
+            })
+    else:
+        form = SendForm()
+    return render(request, "send.html", {"form": form})

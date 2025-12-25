@@ -12,6 +12,7 @@ from googleapiclient.errors import HttpError
     # USed to display errors
 from email.message import EmailMessage
 import base64
+from typing import Literal
 
 #### GMail API setup
 ### Scope of gmail api
@@ -110,6 +111,39 @@ def getEmails(numEmails: int = 10) -> dict:
 
 
 
+
+
+def write_email(
+    to: Literal['jparra2357@gmail.com', 'peujah65@gmail.com'],
+    subject: str,
+    content: str,
+) -> str:
+    """Write and send an email"""
+    creds = gather_credentials()
+    try:
+        service = build("gmail", "v1", credentials=creds)
+        message = EmailMessage()
+
+        message.set_content(content)
+
+        message["To"] = to
+        message["From"] = "jparra2357@gmail.com"
+        message["Subject"] = subject
+
+        # encoded message
+        encoded_message = base64.urlsafe_b64encode(message.as_bytes()).decode()
+
+        create_message = {"raw": encoded_message}
+        send_message = (
+            service.users()
+            .messages()
+            .send(userId="me", body=create_message)
+            .execute()
+        )
+        print(f'Message Id: {send_message["id"]}')
+    except HttpError as error:
+        print(f"An error occurred: {error}")
+    return f"Email sent to {to} with subject '{subject}'"
 
 
 
