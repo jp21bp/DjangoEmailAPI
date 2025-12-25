@@ -12,16 +12,8 @@
 
         <form id="availability-form">
             {% csrf_token %}
-            <div class="form-group">
-                <label for="date-input">Select a date</label>
-                <input
-                    type="date"
-                    id="date-input"
-                    name="date"
-                    required
-                >
-            </div>
-
+            {{form.date.label_tag}}
+            {{form.date}}
             <button type="submit" class="btn-primary">
                 Check availability
             </button>

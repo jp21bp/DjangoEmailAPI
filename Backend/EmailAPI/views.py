@@ -56,5 +56,5 @@ def send(request):
 
 
 def availability(request):
-    template = loader.get_template('availability.html')
-    return HttpResponse(template.render())
+    form = AvailabilityForm()
+    return render(request, 'availability.html', {'form': form})

@@ -24,14 +24,24 @@ document.addEventListener("DOMContentLoaded", () => {
         clearUI();
         showLoading(true);
 
+        // setTimeout(formatDate, 5000)
+
         try {
             // Query parameter: ?date=YYYY-MM-DD
-            const response = await fetch(`/api/check-availability/?date=${encodeURIComponent(date)}`, {
+            // const response = await fetch(`/api/check-availability/?date=${encodeURIComponent(date)}`, {
+            //     method: "GET",
+            //     headers: {
+            //         "Accept": "application/json"
+            //     }
+            // });
+
+            const response = await fetch('https://google.com', {
                 method: "GET",
                 headers: {
                     "Accept": "application/json"
                 }
             });
+
 
             if (!response.ok) {
                 throw new Error(`Request failed with status ${response.status}`);

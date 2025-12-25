@@ -43,6 +43,18 @@ class SendForm(forms.Form):
 
 
 
+class AvailabilityForm(forms.Form):
+    date = forms.DateField(
+        required=True,
+        widget=forms.DateInput(
+            attrs={
+                "type": "date",
+                "id": "date-input",
+                "class": "date-field",
+            }
+        ),
+        label="Select a date",
+    )
 
 
 
