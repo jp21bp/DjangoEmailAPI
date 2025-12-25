@@ -53,3 +53,8 @@ def send(request):
     else:
         form = SendForm()
     return render(request, "send.html", {"form": form})
+
+
+def availability(request):
+    template = loader.get_template('availability.html')
+    return HttpResponse(template.render())

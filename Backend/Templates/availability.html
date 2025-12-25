@@ -1,0 +1,49 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Check Calendar Availability</title>
+    <link rel="stylesheet" href="{% static 'CSS/availability.css' %}">
+</head>
+<body>
+    <div class="container">
+        <h1>Check Date Availability</h1>
+
+        <form id="availability-form">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="date-input">Select a date</label>
+                <input
+                    type="date"
+                    id="date-input"
+                    name="date"
+                    required
+                >
+            </div>
+
+            <button type="submit" class="btn-primary">
+                Check availability
+            </button>
+        </form>
+
+        <div id="loading" class="loading hidden">
+            Checking availability...
+        </div>
+
+        <div id="result" class="result hidden">
+            <h2>Result</h2>
+            <p id="availability-message"></p>
+
+            <div id="events-wrapper" class="events-wrapper hidden">
+                <h3>Events on this date</h3>
+                <ul id="events-list"></ul>
+            </div>
+        </div>
+
+        <div id="error" class="error hidden"></div>
+    </div>
+
+    <script src="{% static 'JS/availability.js' %}"></script>
+</body>
+</html>

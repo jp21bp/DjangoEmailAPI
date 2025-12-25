@@ -6,6 +6,7 @@ urlpatterns = [
     path('home/', views.home),
     path('read/', views.read),
     path('send/', views.send),
+    path('availability/', views.availability),
 ]
 
 
