@@ -3,7 +3,7 @@ from . import views
 
 
 urlpatterns = [
-    path('home/', views.schedule_event),
+    path('home/', views.home),
 ]
 
 
